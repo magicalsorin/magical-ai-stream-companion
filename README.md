@@ -2,7 +2,7 @@
 
 An AI co-host project for independent streamers, prioritizing gameplay performance, affordability and creator control.
 
-**Status: early development.** This repository documents the proposed architecture and roadmap. No working release or adoption metrics are claimed.
+**Status: early prototype.** A terminal-based companion is available. OBS, Twitch, voice and automatic gameplay detection are not implemented yet. No adoption metrics are claimed.
 
 ## Goals
 
@@ -31,3 +31,14 @@ The project aims to offer independent creators an accessible, extensible alterna
 ## Español
 
 Proyecto para crear una copresentadora de IA para streamers independientes, con voz natural, integración prevista con OBS y Twitch, bajo consumo de recursos y control de costes. Las funciones descritas son objetivos, no prestaciones verificadas.
+
+## Run the prototype
+
+Requires Python 3.10+; no third-party dependencies.
+
+```sh
+python companion.py --provider demo --budget 2000
+python -m unittest discover -s tests -v
+```
+
+The demo echoes manually entered events without calling an AI service. For actual AI responses, set `ANTHROPIC_API_KEY` and `ANTHROPIC_MODEL` in your environment and run `python companion.py --provider anthropic`. API charges may apply. The session token budget is an estimate, not a guaranteed spending cap. Only manually entered text is sent to the provider. Never enter secrets or personal data.
