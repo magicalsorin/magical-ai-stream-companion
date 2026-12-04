@@ -2,7 +2,7 @@
 
 An AI co-host project for independent streamers, prioritizing gameplay performance, affordability and creator control.
 
-**Status: early prototype.** A terminal-based companion is available. A desktop UI and OBS text-file export are also available. Direct OBS control, Twitch, voice and automatic gameplay detection are not implemented yet. No adoption metrics are claimed.
+**Status: early prototype.** A terminal-based companion is available. A desktop UI and OBS text-file export are also available. Optional Twitch category lookup, Windows speech and manually triggered foreground-window capture are available as experimental adapters. Direct OBS control, automatic gameplay understanding and live chat ingestion are not implemented. No adoption metrics are claimed.
 
 ## Goals
 
@@ -46,3 +46,15 @@ The demo echoes manually entered events without calling an AI service. For actua
 ## Desktop and OBS captions
 
 Run `python desktop.py` (requires Tkinter, included with standard Windows Python installations; Linux may require python3-tk). Select demo or Anthropic, enter a stream event, and generate a response. Optionally choose a dedicated output text file. In OBS, add a Text source, enable Read from file, and select that file. Generate a response first to create it. This is file-based caption integration, not OBS WebSocket control. The desktop session uses an estimated 8,000-token budget. The UI does not capture gameplay or chat automatically.
+
+## Experimental Windows features
+
+Launch `start-windows.bat` after installing Python. Enable Windows speech for local text-to-speech (voice quality depends on installed voices). Capture the foreground window title with a three-second delay and review it before submitting. For Twitch category lookup set `TWITCH_CLIENT_ID` and `TWITCH_ACCESS_TOKEN` locally, enter the channel login and enable lookup. No chat ingestion is included.
+
+## OBS avatar overlay
+
+Choose `caption.txt` in the project directory as the desktop output file. Run `python overlay_server.py` from that directory, then add an OBS Browser Source pointing to `http://127.0.0.1:8765/`. The simple SVG avatar pulses on new captions; it is not lip-synced. The server binds only to loopback and serves only the overlay and selected caption file.
+
+## Download and status
+
+Use GitHub Code → Download ZIP for the source snapshot. This is an experimental source alpha, not a tested Windows installer or stable release. External APIs and Windows-specific integrations require real-environment validation. See CONTRIBUTING.md for contribution guidelines.
