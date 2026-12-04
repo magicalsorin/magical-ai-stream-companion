@@ -5,16 +5,21 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import os
 from companion import Companion, anthropic_provider
+from integrations import active_window, twitch_category, speak, write_caption
 
 def main():
     root = tk.Tk()
     root.title("Magical AI Stream Companion")
-    root.geometry("640x480")
+    root.geometry("720x680")
     pool = ThreadPoolExecutor(max_workers=1)
     provider = tk.StringVar(value="demo")
     category = tk.StringVar(value="Just Chatting")
     status = tk.StringVar(value="Ready — demo mode")
     target = tk.StringVar(value="")
+    voice = tk.BooleanVar(value=False)
+    login = tk.StringVar(value="")
+    use_twitch = tk.BooleanVar(value=False)
+    window_context = tk.StringVar(value="")
     bot = Companion(8000)
     frame = ttk.Frame(root, padding=16)
     frame.pack(fill="both", expand=True)
@@ -22,6 +27,17 @@ def main():
     ttk.Combobox(frame, textvariable=provider, values=["demo", "anthropic"], state="readonly").pack(fill="x")
     ttk.Label(frame, text="Stream category").pack(anchor="w")
     ttk.Entry(frame, textvariable=category).pack(fill="x")
+    ttk.Checkbutton(frame, text="Read Twitch live category (optional)", variable=use_twitch).pack(anchor="w")
+    ttk.Entry(frame, textvariable=login).pack(fill="x")
+    ttk.Checkbutton(frame, text="Speak response using Windows voice", variable=voice).pack(anchor="w")
+    def capture():
+        status.set("Switch to your game within 3 seconds")
+        def read():
+            window_context.set(active_window())
+            status.set("Window title captured; review before sending")
+        root.after(3000, read)
+    ttk.Button(frame, text="Capture active window title in 3 seconds", command=capture).pack(anchor="w")
+    ttk.Entry(frame, textvariable=window_context).pack(fill="x")
     ttk.Label(frame, text="Describe a stream event (do not enter secrets)").pack(anchor="w")
     event = tk.Text(frame, height=4)
     event.pack(fill="x")
@@ -40,7 +56,17 @@ def main():
         path = target.get()
         send.configure(state="disabled")
         status.set("Working...")
-        future = pool.submit(bot.respond, value, category.get())
+        cat, channel, lookup, spoken, window = category.get(), login.get(), use_twitch.get(), voice.get(), window_context.get()
+        def work():
+            actual = twitch_category(channel) if lookup and channel else cat
+            context = value + ("\nWindow title: " + window if window else "")
+            reply = bot.respond(context, actual)
+            if path:
+                write_caption(path, reply)
+            if spoken:
+                speak(reply)
+            return reply
+        future = pool.submit(work)
         def poll():
             if not future.done():
                 root.after(100, poll)
@@ -51,11 +77,6 @@ def main():
                 output.delete("1.0", "end")
                 output.insert("1.0", reply)
                 output.configure(state="disabled")
-                if path:
-                    dest = Path(path)
-                    temp = dest.with_name(dest.name + ".tmp")
-                    temp.write_text(reply, encoding="utf-8")
-                    os.replace(temp, dest)
                 status.set(f"Remaining estimated tokens: {bot.remaining}")
             except Exception as exc:
                 status.set(f"Failed: {type(exc).__name__}")
