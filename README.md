@@ -2,7 +2,7 @@
 
 An AI co-host project for independent streamers, prioritizing gameplay performance, affordability and creator control.
 
-**Status: early prototype.** A terminal-based companion is available. OBS, Twitch, voice and automatic gameplay detection are not implemented yet. No adoption metrics are claimed.
+**Status: early prototype.** A terminal-based companion is available. A desktop UI and OBS text-file export are also available. Direct OBS control, Twitch, voice and automatic gameplay detection are not implemented yet. No adoption metrics are claimed.
 
 ## Goals
 
@@ -42,3 +42,7 @@ python -m unittest discover -s tests -v
 ```
 
 The demo echoes manually entered events without calling an AI service. For actual AI responses, set `ANTHROPIC_API_KEY` and `ANTHROPIC_MODEL` in your environment and run `python companion.py --provider anthropic`. API charges may apply. The session token budget is an estimate, not a guaranteed spending cap. Only manually entered text is sent to the provider. Never enter secrets or personal data.
+
+## Desktop and OBS captions
+
+Run `python desktop.py` (requires Tkinter, included with standard Windows Python installations; Linux may require python3-tk). Select demo or Anthropic, enter a stream event, and generate a response. Optionally choose a dedicated output text file. In OBS, add a Text source, enable Read from file, and select that file. Generate a response first to create it. This is file-based caption integration, not OBS WebSocket control. The desktop session uses an estimated 8,000-token budget. The UI does not capture gameplay or chat automatically.
